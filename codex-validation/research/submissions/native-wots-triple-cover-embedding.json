@@ -68,7 +68,7 @@
   "evidence": {
     "kind": "formal",
     "artifact_path": "research/artifacts/native-wots-triple-cover-embedding.json",
-    "reproduce": "Python regression passed 25,600 arbitrary-cover retention cases. Candidate source is undergoing the pinned official six-checker pipeline; no pass claimed until logs confirm it. Run pnp check research/submissions/native-wots-triple-cover-embedding.json --lean. Explicit Fin 4 digit constructors avoid reliance on overloaded native numerals. The prior compiler error on Fin.addCases was repaired by giving explicit motive, dimensions, and final argument."
+    "reproduce": "Python regression passed 25,600 arbitrary-cover retention cases. Candidate source is undergoing the pinned official six-checker pipeline; no pass claimed until logs confirm it. Run pnp check research/submissions/native-wots-triple-cover-embedding.json --lean. Native finite-index simplifications are explicitly applied before numeral normalization."
   },
   "dependencies": [],
   "attribution": {
