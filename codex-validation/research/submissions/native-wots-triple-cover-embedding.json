@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Native leanSPHINCS WOTS+C transcript compression embeds three-uniform exact cover",
+  "claim": "For every covering family of triples on sixty indices, construct valid native 64-chain leanSPHINCS encodings and prove that every retained original-index subfamily preserves the entire valid forward-reachable exposure layer iff its triples cover all sixty indices. Consequently a minimum compression of twenty original records exists iff the triples admit an exact cover. The latter counting corollary and the exact optimizer are not yet formalized in Lean.",
+  "novelty": "Extends credited #3741 from a worst-case witness count to the structure of exact instance-wise witness minimization. A uniform set-cover instance is faithfully embedded into valid constant-sum upstream codewords; the optimizer is not merely selecting one minimizing witness per chain. A native example has optimum twenty records while the specified greedy tie policy takes twenty-one. No claim is made that the fixed 64-chain problem is asymptotically NP-hard.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3741",
+      "relationship": "Credited preservation and sharp witness-cardinality predecessor; not claimed as new."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Defines native 64-chain encoding and target sum of 128."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3070",
+      "relationship": "Related exposure-set counting rather than minimum original-index subfamily optimization."
+    }
+  ],
+  "research_direction": "WOTS+C encoding-layer exposure and exact retention optimization",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3741",
+        "title": "Sharp original-transcript witness bound",
+        "authors": [
+          "pao2c1"
+        ],
+        "relationship": "Credited preservation and sharp witness-cardinality predecessor; not claimed as new.",
+        "priority_evidence": "Pinned source or public PR reviewed on 2026-12-22."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "Pinned native code layer",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines native 64-chain encoding and target sum of 128.",
+        "priority_evidence": "Pinned source or public PR reviewed on 2026-12-22."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3070",
+        "title": "WOTS+C exposure family law",
+        "authors": [
+          "post-quantum-signatures contributors"
+        ],
+        "relationship": "Related exposure-set counting rather than minimum original-index subfamily optimization.",
+        "priority_evidence": "Pinned source or public PR reviewed on 2026-12-22."
+      }
+    ],
+    "discovery_basis": "Reviewed current track policy, pinned upstream declarations, the user's credited PRs and targeted public PR search. Derived candidate theorem; implemented and independently regression-tested finite reference model. Full duplicate and formal checks pending."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/native-wots-triple-cover-embedding.json",
+    "reproduce": "1058 independent Python checks passed (wots_cover.py); Lean source candidate not compiled. REQUIRED BEFORE SUBMISSION: run pnp format and pnp check research/submissions/native-wots-triple-cover-embedding.json --lean in pinned Policy v7. No official local or hosted verification is claimed."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdf951C890dC37866a752306B5164924cae3334B7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Contributor directed the effort. Codex formulated the native embedding, prepared candidate Lean source and implemented and ran Python regressions."
+  },
+  "limitations": "Encoding-only result, all records concern a single WOTS+C instance. No digest reachability, signing attack, hash inversion, or security-reduction claim. Full signature tuple is not applicable; no FORS predicate is invoked. No global novelty guarantee. The counting corollary and exact optimization algorithm are mathematical and executable results but have not been independently formalized."
+}
