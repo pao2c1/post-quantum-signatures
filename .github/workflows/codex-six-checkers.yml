@@ -1,0 +1,56 @@
+name: ETHPQ six-checker candidate verification
+on:
+  push:
+    branches:
+      - 'codex/validate-ethpq-20261222'
+    paths:
+      - 'codex-validation/research/submissions/**'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OPEN_MATH_PROBLEM_DIR: ${{ github.workspace }}/problem
+      OPEN_MATH_VERIFIER_DIR: ${{ github.workspace }}/protocol
+    steps:
+      - name: Read candidate revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: candidate
+          persist-credentials: false
+      - name: Read exact upstream configuration
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MuncleUscles/post-quantum-signatures
+          ref: 965ff94a74347cfa4cfeb9ddf833c85e8380a3b5
+          path: problem
+          persist-credentials: false
+      - name: Read pinned verifier
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MuncleUscles/pnp.fun
+          ref: da044c0f7b80e61da5d03305fd5391083ab82a94
+          path: protocol
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.22.0
+      - name: Install trusted verifier
+        working-directory: protocol
+        run: npm ci --ignore-scripts
+      - name: Pull immutable official verifier image
+        working-directory: protocol
+        env:
+          FULL_LEAN_V7_IMAGE: 'ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b'
+        run: bash github/build-full-lean-v7.sh
+      - name: Run pnp static and six-kernel isolated verification
+        working-directory: problem
+        run: |
+          set -euo pipefail
+          mkdir -p research/artifacts research/submissions
+          cp ../candidate/codex-validation/research/artifacts/native-wots-triple-cover-embedding.json research/artifacts/
+          cp ../candidate/codex-validation/research/submissions/native-wots-triple-cover-embedding.json research/submissions/
+          node ../protocol/scripts/open-agent.mjs check research/submissions/native-wots-triple-cover-embedding.json
+          node ../protocol/scripts/open-agent.mjs check research/submissions/native-wots-triple-cover-embedding.json --lean
