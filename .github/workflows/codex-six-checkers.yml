@@ -1,0 +1,84 @@
+name: ETHPQ six-checker candidate verification
+on:
+  push:
+    branches: ['codex/verify-xmss-dafcdae3-2ehwx71p']
+    paths: ['codex-validation/research/submissions/xmss-robust-counter-admission.json']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OPEN_MATH_PROBLEM_DIR: ${{ github.workspace }}/problem
+      OPEN_MATH_VERIFIER_DIR: ${{ github.workspace }}/protocol
+    steps:
+      - name: Read candidate revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: candidate
+          persist-credentials: false
+      - name: Read exact upstream configuration
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MuncleUscles/post-quantum-signatures
+          ref: 965ff94a74347cfa4cfeb9ddf833c85e8380a3b5
+          path: problem
+          persist-credentials: false
+      - name: Read pinned verifier
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MuncleUscles/pnp.fun
+          ref: da044c0f7b80e61da5d03305fd5391083ab82a94
+          path: protocol
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.22.0
+      - name: Install trusted verifier
+        working-directory: protocol
+        run: npm ci --ignore-scripts
+      - name: Pull immutable official verifier image
+        working-directory: protocol
+        env:
+          FULL_LEAN_V7_IMAGE: 'ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b'
+        run: bash github/build-full-lean-v7.sh
+      - name: Run pnp static and six-kernel isolated verification
+        working-directory: problem
+        run: |
+          set -euo pipefail
+          check_inputs() {
+            echo "dafcdae373cdd1bcfeeadbb4dac0b4aabe7ae37d8f1ca63e35eafbb681a16165  research/artifacts/xmss-robust-counter-admission.json" | sha256sum -c -
+            echo "93c906c6580ccab05ba3957c79de45f7d7f3138fc43a7438eebf2b5f28ae6b40  research/submissions/xmss-robust-counter-admission.json" | sha256sum -c -
+            echo "1a1c83a65cbb556247736d0252796d6b951bdeee28ec501d3ab3804a6a430865  .open-math/open-policy.json" | sha256sum -c -
+          }
+          mkdir -p research/artifacts research/submissions
+          cp ../candidate/codex-validation/research/artifacts/xmss-robust-counter-admission.json research/artifacts/
+          cp ../candidate/codex-validation/research/submissions/xmss-robust-counter-admission.json research/submissions/
+          check_inputs
+          node ../protocol/scripts/open-agent.mjs check research/submissions/xmss-robust-counter-admission.json
+          node ../protocol/scripts/open-agent.mjs check research/submissions/xmss-robust-counter-admission.json --lean | tee "$RUNNER_TEMP/robust-result.json"
+          check_inputs
+          python3 - "$RUNNER_TEMP/robust-result.json" <<'PY'
+          import json, sys, os
+          with open(sys.argv[1]) as f:
+              r = json.load(f)
+          expected = {
+              "result": "pass", "mode": "isolated", "verification": "verified",
+              "toolchain": "lean4:4.36.0",
+              "protocol_commit": "da044c0f7b80e61da5d03305fd5391083ab82a94",
+              "policy": "1a1c83a65cbb556247736d0252796d6b951bdeee28ec501d3ab3804a6a430865",
+              "image": "ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b",
+              "bundle_hash": "dafcdae373cdd1bcfeeadbb4dac0b4aabe7ae37d8f1ca63e35eafbb681a16165",
+              "statement_hash": "5f22445a0c8b24fd9f7a0c7f52eee23e110ba8f9467efd99e27ef53827faf904"
+          }
+          for key, value in expected.items():
+              if r.get(key) != value:
+                  raise SystemExit("Unexpected verifier field " + key)
+          if r.get("verified") is not True or r.get("production_verified") is not True:
+              raise SystemExit("Missing production verification")
+          checks = ["leanchecker","leanchecker-paranoid","lean4lean","nanoda","con-leche","con-ron"]
+          if sorted(r["full_kernel"]["checker_set"]) != sorted(checks):
+              raise SystemExit("Unexpected kernel checker set")
+          print("Frozen XMSS artifact passed all six isolated checkers")
+          PY
